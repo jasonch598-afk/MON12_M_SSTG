@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>項囍頭家</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --felt:#12382b;
+  --felt-dark:#0b241b;
+  --tile:#f4edd9;
+  --tile-edge:#cfc29c;
+  --red:#c1272d;
+  --gold:#dca93f;
+  --ink:#1c1a16;
+  --muted:#6b6450;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:var(--sans);
+  color:var(--tile);
+  background:
+    radial-gradient(ellipse at 50% 0%, #1b5240 0%, var(--felt) 45%, var(--felt-dark) 100%);
+  min-height:100vh;
+  line-height:1.6;
+}
+button,input{font:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+
+/* ---------- 標題 ---------- */
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.seal{
+  width:54px;height:54px;border-radius:6px;background:var(--red);color:var(--tile);
+  display:grid;place-items:center;font:900 34px/1 var(--serif);
+  box-shadow:0 0 0 2px var(--gold) inset;transform:rotate(-4deg);flex:none;
+}
+.brand h1{font:900 30px/1.1 var(--serif);margin:0;letter-spacing:.12em}
+.brand small{color:#b9cbbf}
+
+/* ---------- 通用面板 ---------- */
+.panel{
+  background:rgba(0,0,0,.22);border:1px solid rgba(220,169,63,.35);
+  border-radius:10px;padding:16px 18px;margin-bottom:16px;
+}
+.panel h2{font:700 18px/1.3 var(--serif);margin:0 0 10px;color:var(--gold)}
+.hint{color:#b9cbbf;font-size:14px;margin:4px 0 0}
+
+.btn{
+  border:0;border-radius:6px;padding:10px 18px;cursor:pointer;font-weight:700;
+  background:var(--tile);color:var(--ink);box-shadow:0 3px 0 var(--tile-edge);
+}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--tile-edge)}
+.btn.primary{background:var(--red);color:#fff;box-shadow:0 3px 0 #7d171b}
+.btn.primary:active{box-shadow:0 1px 0 #7d171b}
+.btn.ghost{background:transparent;color:var(--tile);box-shadow:0 0 0 1px rgba(244,237,217,.5) inset}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ---------- 開始畫面 ---------- */
+.setup-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.field label{display:block;font-size:14px;color:var(--gold);margin-bottom:4px}
+.field input{
+  width:100%;padding:10px 12px;border-radius:6px;border:1px solid var(--tile-edge);
+  background:var(--tile);color:var(--ink);
+}
+details.rules summary{cursor:pointer;font-weight:700;color:var(--gold)}
+details.rules ul{margin:10px 0 0;padding-left:20px}
+details.rules li{margin:2px 0}
+
+/* ---------- 牌桌上方資訊列 ---------- */
+.topbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.stat{display:flex;align-items:baseline;gap:8px}
+.stat b{font:900 34px/1 var(--serif);color:var(--gold)}
+.stat span{color:#b9cbbf;font-size:14px}
+.public{display:flex;align-items:center;gap:10px}
+
+/* ---------- 麻將牌風格的數字牌 ---------- */
+.tile{
+  display:inline-grid;place-items:center;width:58px;height:76px;border-radius:7px;
+  background:var(--tile);color:var(--ink);font:900 30px/1 var(--serif);
+  box-shadow:0 4px 0 var(--tile-edge),0 7px 10px rgba(0,0,0,.35);
+}
+.tile.empty{background:transparent;box-shadow:0 0 0 2px rgba(244,237,217,.25) inset;color:rgba(244,237,217,.4);font-size:20px}
+.tile.red{color:var(--red)}
+.tile.big{width:84px;height:110px;font-size:44px}
+.tile small{display:block;font:500 12px/1 var(--sans);color:var(--muted);margin-top:4px;text-align:center}
+
+/* ---------- 玩家 ---------- */
+.players{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.pl{
+  background:rgba(0,0,0,.25);border:1px solid rgba(244,237,217,.18);border-radius:10px;
+  padding:12px;text-align:center;position:relative;
+}
+.pl.turn{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.pl.out{opacity:.45}
+.pl .role{display:inline-block;background:var(--red);color:#fff;font-size:12px;padding:1px 8px;border-radius:3px}
+.pl .name{font:700 17px/1.3 var(--serif);margin:6px 0 8px;word-break:break-all}
+.pl .chips{color:var(--gold);font-weight:700;margin-top:8px}
+.pl .meta{font-size:12px;color:#b9cbbf;min-height:18px}
+
+/* ---------- 操作區 ---------- */
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.cards{display:flex;gap:22px;align-items:flex-end;flex-wrap:wrap;margin:6px 0 4px}
+.cards figure{margin:0;text-align:center}
+.cards figcaption{font-size:13px;color:#b9cbbf;margin-top:10px}
+.betbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.betbox input{
+  width:90px;padding:10px;border-radius:6px;border:1px solid var(--tile-edge);
+  background:var(--tile);color:var(--ink);font-size:18px;text-align:center;
+}
+
+/* ---------- 結果表 ---------- */
+table{width:100%;border-collapse:collapse;margin:6px 0 10px}
+th,td{padding:8px 6px;text-align:center;border-bottom:1px solid rgba(244,237,217,.15)}
+th{color:var(--gold);font-weight:500;font-size:14px}
+tr.win td{background:rgba(220,169,63,.16);font-weight:700}
+.rank1{font:900 22px/1 var(--serif);color:var(--gold)}
+
+/* ---------- 紀錄 ---------- */
+.log{margin:0;padding:0;list-style:none;font-size:14px;color:#cfdcd2;max-height:180px;overflow:auto}
+.log li{padding:2px 0}
+
+/* ---------- 錯誤提示 ---------- */
+#toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--red);color:#fff;
+  padding:10px 18px;border-radius:6px;font-weight:700;display:none;z-index:9;max-width:90vw;
+}
+
+@media (max-width:720px){
+  .players{grid-template-columns:repeat(2,1fr)}
+  .setup-grid{grid-template-columns:1fr}
+  .brand h1{font-size:24px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .btn{transition:transform .08s}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <div class="seal" aria-hidden="true">囍</div>
+    <div>
+      <h1>項囍頭家</h1>
+      <small>四人同桌・九回合・點數最多者當頭家</small>
+    </div>
+  </header>
+
+  <main id="app"></main>
+</div>
+<div id="toast" role="alert"></div>
+
+<script>
+const STORE_KEY = "xxtj_game_id";
+let gid = localStorage.getItem(STORE_KEY);
+let S = null;
+let busy = false;
+
+const $app = document.getElementById("app");
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.style.display = "none", 3200);
+}
+
+async function api(path, body, method){
+  const opt = body === undefined && !method ? {} : {
+    method: method || "POST",
+    headers: {"Content-Type":"application/json"},
+    body: body === undefined ? undefined : JSON.stringify(body)
+  };
+  const r = await fetch(path, opt);
+  const data = await r.json().catch(() => ({}));
+  if(!r.ok){
+    const e = new Error(data.error || "發生錯誤，請再試一次");
+    e.status = r.status;
+    throw e;
+  }
+  return data;
+}
+
+function backToSetup(){
+  gid = null; S = null;
+  localStorage.removeItem(STORE_KEY);
+  render();
+}
+
+async function act(payload){
+  if(busy) return;
+  busy = true;
+  try{
+    const data = await api(`/api/games/${gid}/action`, payload);
+    S = data.state;
+    render();
+  }catch(e){
+    toast(e.message);
+    if(e.status === 404) backToSetup();
+  }finally{
+    busy = false;
+  }
+}
+
+async function startGame(names){
+  try{
+    const data = await api("/api/games", {names});
+    gid = data.id; S = data.state;
+    localStorage.setItem(STORE_KEY, gid);
+    render();
+  }catch(e){ toast(e.message); }
+}
+
+async function newGame(){
+  if(gid) api(`/api/games/${gid}`, undefined, "DELETE").catch(() => {});
+  backToSetup();
+}
+
+/* ---------------- 畫面 ---------------- */
+
+const ROLE_NAMES = ["老大","大伯","小三","孫女"];
+
+function renderSetup(){
+  $app.innerHTML = `
+    <section class="panel">
+      <h2>輸入四位玩家名稱</h2>
+      <form id="setup">
+        <div class="setup-grid">
+          ${ROLE_NAMES.map((r,i) => `
+            <div class="field">
+              <label for="n${i}">第 ${i+1} 位・角色：${r}</label>
+              <input id="n${i}" maxlength="12" required autocomplete="off" placeholder="玩家名稱">
+            </div>`).join("")}
+        </div>
+        <div class="actions"><button class="btn primary" type="submit">開始遊戲</button></div>
+      </form>
+    </section>
+    <section class="panel">
+      <details class="rules" open>
+        <summary>遊戲規則</summary>
+        <ul>
+          <li>共四位玩家、九回合，每人起始 5 點。</li>
+          <li>每回合會有一張公共牌，並先加入 1 點公共點數（第九回合加 2 點）。</li>
+          <li>每位玩家發一張手牌，可抽一張新牌決定是否替換。</li>
+          <li>每位玩家投入點數，投入 0 點代表不參與。</li>
+          <li>有投入點數的玩家中，手牌最小者取得公共牌，把公共牌點數加到自己手牌上。</li>
+          <li>最終點數最高者拿走所有公共點數，平手時平分，除不盡的留到下一回合。</li>
+          <li>老大：發牌前指定一名玩家退出本回合，整局限用一次。</li>
+          <li>大伯：確定最後手牌後，可讓自己的手牌 +5（可超過 20），整局限用一次。</li>
+          <li>第九回合不能使用角色技能，剩餘公共點數作廢。</li>
+          <li>九回合後點數最多者獲勝。</li>
+        </ul>
+      </details>
+    </section>`;
+  document.getElementById("setup").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const names = ROLE_NAMES.map((_,i) => document.getElementById("n"+i).value.trim());
+    startGame(names);
+  });
+}
+
+function tile(n, extra=""){
+  if(!n) return `<span class="tile empty ${extra}">—</span>`;
+  return `<span class="tile ${extra}">${n}</span>`;
+}
+
+function renderPlayers(){
+  return `<div class="players">` + S.players.map(p => {
+    const turn = S.current === p.index;
+    const meta = p.out ? "本回合退出"
+      : p.bonus ? `大伯加成 +${p.bonus}`
+      : S.phase === "bet" || S.phase === "result" ? (p.bet ? `投入 ${p.bet} 點` : "未參與")
+      : "";
+    return `
+      <div class="pl ${turn ? "turn" : ""} ${p.out ? "out" : ""}">
+        <span class="role">${esc(p.role)}</span>
+        <div class="name">${esc(p.name)}</div>
+        ${p.out ? tile(0) : tile(p.card ? p.card + p.bonus : 0, p.bonus ? "red" : "")}
+        <div class="chips">${p.chips} 點</div>
+        <div class="meta">${meta}</div>
+      </div>`;
+  }).join("") + `</div>`;
+}
+
+function actionPanel(){
+  const cur = S.current !== null ? S.players[S.current] : null;
+
+  if(S.phase === "boss"){
+    const boss = S.players[S.boss_index];
+    return `
+      <h2>老大技能：${esc(boss.name)}</h2>
+      <p class="hint">要讓誰退出本回合？（整局只能用一次）</p>
+      <div class="actions">
+        ${S.players.filter(p => p.index !== S.boss_index).map(p =>
+          `<button class="btn primary" data-act='{"action":"boss","use":true,"target":${p.index}}'>
+             踢出 ${esc(p.name)}（${esc(p.role)}）</button>`).join("")}
+        <button class="btn ghost" data-act='{"action":"boss","use":false}'>不使用技能</button>
+      </div>`;
+  }
+
+  if(S.phase === "exchange"){
+    return `
+      <h2>${esc(cur.name)} 換牌</h2>
+      <div class="cards">
+        <figure>${tile(cur.card, "big")}<figcaption>原本的手牌</figcaption></figure>
+        <figure>${tile(S.pending, "big red")}<figcaption>新抽到的牌</figcaption></figure>
+      </div>
+      <div class="actions">
+        <button class="btn" data-act='{"action":"exchange","swap":false}'>保留原本的牌</button>
+        <button class="btn primary" data-act='{"action":"exchange","swap":true}'>換成新牌</button>
+      </div>`;
+  }
+
+  if(S.phase === "uncle"){
+    const u = S.players[S.uncle_index];
+    return `
+      <h2>大伯技能：${esc(u.name)}</h2>
+      <p class="hint">目前手牌 ${u.card}，使用技能後變成 ${u.card + 5}。（整局只能用一次）</p>
+      <div class="actions">
+        <button class="btn primary" data-act='{"action":"uncle","use":true}'>使用技能，手牌 +5</button>
+        <button class="btn ghost" data-act='{"action":"uncle","use":false}'>不使用技能</button>
+      </div>`;
+  }
+
+  if(S.phase === "bet"){
+    return `
+      <h2>${esc(cur.name)} 分配點數</h2>
+      <p class="hint">目前擁有 ${cur.chips} 點，手牌 ${cur.card + cur.bonus}。投入 0 點代表本回合不參與。</p>
+      <div class="betbox">
+        <input id="amount" type="number" inputmode="numeric" min="0" max="${cur.chips}" step="1" value="0" aria-label="投入點數">
+        <button class="btn" id="allin" type="button">全部投入</button>
+        <button class="btn primary" id="betgo" type="button">確定</button>
+      </div>`;
+  }
+
+  if(S.phase === "result"){
+    const r = S.result;
+    let body;
+    if(r.no_one){
+      body = `<p>本回合無人參與計分，無人獲勝。</p>`;
+    }else{
+      body = `
+        <table>
+          <tr><th>玩家</th><th>手牌</th><th>加成</th><th>公共牌</th><th>最終點數</th></tr>
+          ${r.scores.map(s => `
+            <tr class="${r.winners.includes(s.name) ? "win" : ""}">
+              <td>${esc(s.name)}（${esc(s.role)}）</td>
+              <td>${s.card}</td>
+              <td>${s.bonus ? "+" + s.bonus : "—"}</td>
+              <td>${s.got_public ? "+" + S.public_card : "—"}</td>
+              <td>${s.final}</td>
+            </tr>`).join("")}
+        </table>
+        <p><b>${r.winners.map(esc).join("、")}</b> 獲勝，每人獲得 <b>${r.share}</b> 點。</p>`;
+    }
+    const last = S.round >= S.total_rounds;
+    return `
+      <h2>第 ${S.round} 回合結果</h2>
+      ${body}
+      <p class="hint">${last ? "最後一回合，剩餘公共點數作廢。" : `保留到下一回合的公共點數：${r.remaining} 點`}</p>
+      <div class="actions">
+        <button class="btn primary" data-act='{"action":"next"}'>${last ? "查看最終結果" : "進入下一回合"}</button>
+      </div>`;
+  }
+  return "";
+}
+
+function renderFinal(){
+  $app.innerHTML = `
+    <section class="panel">
+      <h2>九回合結束</h2>
+      <table>
+        <tr><th>名次</th><th>玩家</th><th>角色</th><th>點數</th></tr>
+        ${S.ranking.map(r => `
+          <tr class="${r.rank === 1 ? "win" : ""}">
+            <td class="${r.rank === 1 ? "rank1" : ""}">${r.rank}</td>
+            <td>${esc(r.name)}</td><td>${esc(r.role)}</td><td>${r.chips}</td>
+          </tr>`).join("")}
+      </table>
+      <p>${S.champions.length > 1 ? "並列頭家：" : "頭家："}<b>${S.champions.map(esc).join("、")}</b></p>
+      <div class="actions"><button class="btn primary" id="again">再玩一局</button></div>
+    </section>`;
+  document.getElementById("again").addEventListener("click", newGame);
+}
+
+function renderGame(){
+  $app.innerHTML = `
+    <div class="topbar">
+      <div class="stat"><b>${S.round}<small style="font-size:16px"> / ${S.total_rounds}</small></b><span>回合</span></div>
+      <div class="stat"><b>${S.pot}</b><span>公共點數</span></div>
+      <div class="public">
+        <span style="color:#b9cbbf;font-size:14px">公共牌</span>${tile(S.public_card, "red")}
+      </div>
+      <button class="btn ghost" id="restart">放棄此局</button>
+    </div>
+    ${renderPlayers()}
+    <section class="panel">${actionPanel()}</section>
+    <section class="panel">
+      <h2>本回合紀錄</h2>
+      <ul class="log" id="log">${S.log.map(l => `<li>${esc(l)}</li>`).join("") || "<li>—</li>"}</ul>
+    </section>`;
+
+  document.querySelectorAll("[data-act]").forEach(b =>
+    b.addEventListener("click", () => act(JSON.parse(b.dataset.act))));
+
+  document.getElementById("restart").addEventListener("click", () => {
+    if(confirm("確定要放棄這局重新開始嗎？")) newGame();
+  });
+
+  const amount = document.getElementById("amount");
+  if(amount){
+    const cur = S.players[S.current];
+    const go = () => act({action:"bet", amount: amount.value === "" ? NaN : Number(amount.value)});
+    document.getElementById("betgo").addEventListener("click", go);
+    document.getElementById("allin").addEventListener("click", () => amount.value = cur.chips);
+    amount.addEventListener("keydown", e => { if(e.key === "Enter") go(); });
+    amount.focus(); amount.select();
+  }
+  const log = document.getElementById("log");
+  if(log) log.scrollTop = log.scrollHeight;
+}
+
+function render(){
+  if(!S) return renderSetup();
+  if(S.phase === "final") return renderFinal();
+  renderGame();
+}
+
+/* 重新整理頁面時，嘗試接回上一局 */
+(async function init(){
+  if(gid){
+    try{
+      const data = await api(`/api/games/${gid}`);
+      S = data.state;
+    }catch(e){
+      gid = null;
+      localStorage.removeItem(STORE_KEY);
+    }
+  }
+  render();
+})();
+</script>
+</body>
+</html>
